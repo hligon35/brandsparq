@@ -1,3 +1,4 @@
+import { HelpDetails, InfoPanel } from "@/components/information";
 import { EssentialSection } from "@/components/essential";
 import { readDraft, saveDraft } from "@/shared/draft-storage";
 import { useUnsavedChanges, useGuardedNavigation } from "@/hooks/useUnsavedChanges";
@@ -214,10 +215,12 @@ export default function ProfileScreen() {
           autoCapitalize="none"
           style={styles.input}
         />
-        <Text style={styles.body}>
-          Changes require a code sent to the new address. Continue signing in with your linked
-          Google account.
-        </Text>
+        <HelpDetails title="How email changes work">
+          <Text style={styles.body}>
+            Changes require a code sent to the new address. Continue signing in with your linked
+            Google account.
+          </Text>
+        </HelpDetails>
         <Button
           label="Send verification code"
           secondary
@@ -278,11 +281,13 @@ export default function ProfileScreen() {
         onPress={busy ? undefined : () => void navigate(() => void act(signOut))}
       />
       <EssentialSection title="Account removal" defaultOpen={false}>
-        <Text style={styles.body}>
-          This removes your profile details and workspace access and signs out all devices. Shared
-          client work and operational history are retained. Another active owner is required before
-          the last owner can delete their account.
-        </Text>
+        <InfoPanel title="Account removal is permanent" tone="warning">
+          <Text style={styles.body}>
+            This removes your profile details and workspace access and signs out all devices. Shared
+            client work and operational history are retained. Another active owner is required
+            before the last owner can delete their account.
+          </Text>
+        </InfoPanel>
         <TextInput
           accessibilityLabel="Type DELETE to confirm account deletion"
           placeholder="Type DELETE to confirm"

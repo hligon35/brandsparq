@@ -1,3 +1,4 @@
+import { Facts, InfoPanel, displayDate } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { EssentialSection } from "@/components/essential";
 import { publishActions } from "@/shared/publish-actions";
@@ -98,20 +99,22 @@ export default function PublishDecisionScreen() {
       />
 
       <Card style={styles.scheduleCard}>
-        <Text style={styles.label}>Scheduled</Text>
-        <Text style={styles.time}>
-          {post.scheduledPublishAt
-            ? new Date(post.scheduledPublishAt).toLocaleString(undefined, { timeZone: timezone })
-            : "No time selected"}
-        </Text>
-        <Text accessibilityLabel="Publishing time zone" style={styles.sub}>
-          {timezone}
-        </Text>
+        <Facts
+          items={[
+            {
+              label: "Scheduled",
+              value: displayDate(post.scheduledPublishAt, timezone, "No time selected"),
+            },
+            { label: "Publishing time zone", value: timezone },
+          ]}
+        />
         <Text style={styles.sub}>{post.title}</Text>
       </Card>
 
       <Card subtle>
-        <Text style={styles.sub}>{actions.message}</Text>
+        <InfoPanel title="Publishing status">
+          <Text style={styles.sub}>{actions.message}</Text>
+        </InfoPanel>
       </Card>
       <View style={[styles.actions, wide && styles.actionsWide]}>
         {actions.keep && can("calendar_manage", post.clientId) && (

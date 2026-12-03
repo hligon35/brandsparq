@@ -58,6 +58,7 @@ test("client cards align identity, preview voice and center desktop create contr
     .getByRole("link", { name: "Open Client A workspace", exact: true })
     .boundingBox();
   expect(Math.abs(avatar.y + avatar.height / 2 - name.y - name.height / 2)).toBeLessThan(2);
+  await card.getByRole("button", { name: "Read Client A brand voice", exact: true }).click();
   const preview = card.getByLabel("Client A brand voice", { exact: true });
   await expect(preview).toHaveText(voice);
   expect((await preview.boundingBox()).height).toBeGreaterThanOrEqual(66);

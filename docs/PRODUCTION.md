@@ -2,6 +2,109 @@
 
 Production host: `https://brandsparq.getsparqd.com`
 
+## Information layout review
+
+The plain-text UI audit was checked against all 27 routes on main and the existing
+analytics preview. Most of the identified sections still used combined data lines or
+long guidance blocks. This pass adds shared information components and applies them
+across the affected screens, while preserving captions, forms and necessary brief labels.
+
+| Area | Updated presentation |
+| --- | --- |
+| System Health | Separate sync-period/processed/failed values; incident and provider notices; visible failed-check explanations; expandable successful-check details, verification evidence and pilot guidance; labeled queue/webhook data. |
+| Analytics | Separate account metrics, freshness and period values; visible error notices; expandable retained-measurement explanations and provider limitations. |
+| Generation/Create | Accessible progress indicators and separate totals/failure counts; unknown or zero-total progress remains indeterminate. |
+| Campaigns/reviewers/access | Separate counts, recipients and delivery states; expandable campaign rules; visible per-item failure notices and ownership safeguards. |
+| Social/notifications | Separate expiry/check/delivery metadata; visible provider errors; expandable import and selection instructions. |
+| Post review/public review/publishing | Visible artwork and account blockers; expandable scoring rationale; labeled schedule/time-zone details. |
+| Home/clients/calendar/paused/invitations | Labeled context and dates; expandable client voice; visible archived-client and invited-account warnings. |
+| Profile/settings/Brand Brain | Grouped logo metadata, email-change help and removal warning; proper button controls for the no-response policy, with existing role restrictions. |
+
+Shared disclosures retain their children and only hide read-only guidance; form values
+and drafts are not reset by toggling help. Blocking artwork/readiness failures, failed
+health checks and destructive-action warnings remain visible in their relevant sections.
+Information values wrap at narrow widths, and progress/expanded/alert states have native
+accessibility semantics. Unavailable measurements remain distinct from a measured zero.
+SQLite timestamps display as UTC-based instants, then use the requested display time zone.
+
+This is a UI-only pass: no additional migration, native dependency, backend permission
+or publishing rule was introduced. The preview still includes the prior platform-analytics
+release, so its existing `0034_platform_analytics.sql` migration and Worker/web deployment
+remain prerequisites if they have not yet been deployed. Publish the matching preview OTA
+after deploying the matching web bundle. No production deployment was performed here.
+
+Unit coverage checks unknown/zero progress, retained values and time-zone formatting;
+the native bare-text regression scan includes the new containers. Browser scenarios cover
+phone-width progress, preserving a campaign draft while toggling help, visible artwork
+blockers and the updated metadata layout. Browser execution could not be certified here:
+the system Chromium launcher has no browser binary, and Playwright's browser download
+was denied with HTTP 403. Run the browser cases and installed iOS/Android acceptance
+before treating the visual layout as device-verified.
+
+## Platform account analytics
+
+Apply `0034_platform_analytics.sql` before deploying the updated Worker/web app, then
+publish the matching mobile OTA. There are no new native dependencies. These changes
+are on `preview/mobile-stability-pass-1`, recreated after the previous branch was merged.
+
+Analytics defaults to **Platform accounts**. Select a client and/or connected account,
+choose 7/30/90 days and tap **Sync analytics**. The **BrandSparQ posts** option retains
+the existing app-published-post report. The overview/sync endpoints accept
+`scope=platform|brandsparq`; the default is platform. Old durable jobs keep the
+brandsparq scope. Provider content lives in separate reporting tables and never enters
+approval, scheduling, generation or publishing queues. Matched provider IDs identify
+app-originated content without duplicating it in platform totals.
+
+Account summaries are requested even with no local published posts. Durable jobs first
+capture account insights, then paginate eligible platform content, with claim and
+connection-revision checks. Pages reconstruct provider URLs from opaque cursors; provider
+next URLs are never followed. Each content discovery is bounded to 50 pages. Incomplete
+or capped discovery is marked partial and retains unseen cached rows. A fully completed
+discovery removes reporting rows no longer returned for that account/range. Cron rotates
+7/30/90-day summaries per account, refreshing the least recently attempted range according
+to the workspace refresh interval. Failed attempts do not monopolize cron processing.
+
+| Provider | Reporting implemented |
+| --- | --- |
+| Facebook Pages | Follower snapshot, available daily Page views/engagement/reach, Page posts including external posts, available per-post insights and engagement counters. |
+| Instagram professional accounts | Follower snapshot, available period insights in intervals of at most 30 days, daily reach, media discovery and available per-media insights/counters. |
+| X | Follower snapshot, recent authorized timeline and returned lifetime public counters, subject to API tier/history limits. Account-wide period views/reach remain unavailable. |
+| TikTok | Follower snapshot through user.info.stats, paginated public videos and lifetime counters through Display API. Account-wide period views/reach remain unavailable. |
+| LinkedIn organizations | Period organization share statistics, organization post discovery and available per-post share statistics. Follower totals remain unavailable in this adapter. |
+| LinkedIn members | Explicit unsupported-account message; this integration does not provide member analytics. |
+
+Account period insights, current follower snapshots and lifetime content counters are
+labelled separately. Views are not relabelled as impressions. Unique reach is not added
+across days, accounts or disjoint Instagram intervals. Facebook reach remains daily;
+Instagram unique period reach is unavailable when the selected range requires multiple
+30-day intervals. Daily data can lag or have gaps. Content discovery includes the content
+eligible for each API, rather than a guarantee of all historical posts, expired stories,
+private content or Ads Manager campaign/spend data.
+
+Permission, token, rate-limit, unsupported-metric and content-insight failures appear on
+the account card and in sync health. They do not manufacture zero measurements or report
+an empty successful sync. Previous complete measurements survive failed refreshes. A
+stale account snapshot shows its measured date/period; snapshots for a different reporting
+period are excluded from current-period headline totals. Missing metrics display —, while
+a provider-measured zero displays 0. Prior complete content counters are also retained
+when insight access fails; errors explain that the refresh is incomplete.
+
+The fallback Meta OAuth scope request now includes `read_insights` and
+`instagram_manage_insights`, alongside the existing Page/Instagram permissions. If using
+`META_LOGIN_CONFIG_ID`, update the permissions in that Facebook Login for Business
+configuration as well. Configure the required Meta app review/access and account roles,
+then reconnect the accounts to obtain newly granted permissions. TikTok follower statistics
+require `user.info.stats`; video listing requires `video.list`. Existing keys and publishing
+permissions alone do not grant analytics access. No live app-console permissions have been
+changed by this implementation.
+
+Validation covers provider fixtures, external content with zero app posts, deduplication,
+pagination, deletion reconciliation, client isolation, stale claims, reconnects, missing
+permissions, range semantics and retained measurements. Provider fixtures cannot certify
+live API availability. After permission setup, verify a real Facebook and Instagram sync
+against the native platform dashboards, including an externally published post. Browser
+and installed-device acceptance remain required before production release.
+
 ## Mobile functionality final pass
 
 This pass remains on `preview/mobile-stability-pass-1`. It adds no migration beyond

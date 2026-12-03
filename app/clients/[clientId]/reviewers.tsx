@@ -1,3 +1,4 @@
+import { Facts, HelpDetails, InfoPanel, displayDate } from "@/components/information";
 import { EssentialSection } from "@/components/essential";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -60,10 +61,12 @@ export default function ReviewersScreen() {
         </Card>
       )}
       <EssentialSection title="Reviewers">
-        <Text style={styles.text}>
-          With no configured reviewers, review email uses the workspace recipient. Disabling a
-          reviewer revokes their existing links.
-        </Text>
+        <HelpDetails title="How reviewer access works">
+          <Text style={styles.text}>
+            With no configured reviewers, review email uses the workspace recipient. Disabling a
+            reviewer revokes their existing links.
+          </Text>
+        </HelpDetails>
         {manage && (
           <>
             <Field label="Reviewer email" value={email} onChange={setEmail} />
@@ -118,16 +121,21 @@ export default function ReviewersScreen() {
                       })
               }
             />
-            <Text style={styles.text}>
-              Sends current review posts to enabled reviewers and replaces their older links. No
-              posts are approved by sending an email.
-            </Text>
+            <InfoPanel title="Before sending review links" tone="info">
+              <Text style={styles.text}>
+                Sends current review posts to enabled reviewers and replaces their older links. No
+                posts are approved by sending an email.
+              </Text>
+            </InfoPanel>
             {links.deliveries.map((d) => (
               <View key={d.id}>
-                <Text style={styles.text}>
-                  {d.recipient_email} · {d.status}
-                </Text>
-                {!!d.error_message && <Text style={styles.error}>{d.error_message}</Text>}
+                <Facts items={[{ label: "Recipient", value: d.recipient_email }]} />
+                <StatusBadge label={d.status} />
+                {!!d.error_message && (
+                  <InfoPanel title="Delivery failed" tone="warning">
+                    <Text style={styles.error}>{d.error_message}</Text>
+                  </InfoPanel>
+                )}
               </View>
             ))}
           </EssentialSection>
@@ -135,18 +143,24 @@ export default function ReviewersScreen() {
             {!links.tokens.length && <Text style={styles.text}>No review links yet.</Text>}
             {links.tokens.map((t) => (
               <View key={t.id}>
-                <Text style={styles.text}>
-                  {t.title} · {t.recipient_email}
-                </Text>
-                <Text style={styles.text}>
-                  {t.revoked_at
-                    ? "Revoked"
-                    : t.expires_at <= Date.now()
-                      ? "Expired"
-                      : t.used_at
-                        ? "Approved"
-                        : "Active"}
-                </Text>
+                <Facts
+                  items={[
+                    { label: "Post", value: t.title },
+                    { label: "Recipient", value: t.recipient_email },
+                    { label: "Expires", value: displayDate(t.expires_at) },
+                  ]}
+                />
+                <StatusBadge
+                  label={
+                    t.revoked_at
+                      ? "Revoked"
+                      : t.expires_at <= Date.now()
+                        ? "Expired"
+                        : t.used_at
+                          ? "Approved"
+                          : "Active"
+                  }
+                />
                 {!t.revoked_at && t.expires_at > Date.now() && (
                   <Button
                     label="Revoke link"

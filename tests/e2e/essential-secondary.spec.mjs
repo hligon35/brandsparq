@@ -62,11 +62,21 @@ test("analytics keeps completed job history in Health and preserves the selected
   await expect(page.getByText(/processed.*failed/)).toHaveCount(0);
   await page.getByRole("link", { name: "Connection & sync health", exact: true }).click();
   await expect(page).toHaveURL(/system\?clientId=client-a/);
-  await expect(page.getByText(/30 days.*queued/)).toBeVisible();
+  await expect(page.getByText("30 days", { exact: true })).toBeVisible();
+  await expect(page.getByText("queued", { exact: true })).toBeVisible();
   await request.post("/__test/drain-analytics");
   await page.reload();
   await page.getByRole("button", { name: "Show sync history", exact: true }).click();
-  await expect(page.getByText(/30 days.*completed.*1 processed/)).toBeVisible();
+  const syncSection = page
+    .getByRole("button", { name: "Analytics sync", exact: true })
+    .locator("..");
+  await expect(syncSection.getByText("completed", { exact: true })).toBeVisible();
+  await expect(
+    syncSection
+      .getByText("Processed", { exact: true })
+      .locator("..")
+      .getByText("1", { exact: true }),
+  ).toBeVisible();
 });
 
 test("viewer can inspect assigned health without owner requests or controls", async ({

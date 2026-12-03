@@ -1,3 +1,4 @@
+import { InfoPanel } from "@/components/information";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { api } from "@/api/client";
@@ -50,10 +51,12 @@ export function PublishReconciliation({
     return <Button label="Reconcile outcome" small secondary onPress={() => setOpen(true)} />;
   return (
     <View style={{ gap: 12, width: "100%" }}>
-      <Text style={formStyles.text}>
-        Check this post in the correct provider account before recording an outcome. Include the
-        account, time checked, and provider URL or verification details in the evidence.
-      </Text>
+      <InfoPanel title="Verify on the platform first" tone="warning">
+        <Text style={formStyles.text}>
+          Check this post in the correct provider account before recording an outcome. Include the
+          account, time checked, and provider URL or verification details in the evidence.
+        </Text>
+      </InfoPanel>
       <Choices
         values={["Published", "Verified absent"]}
         value={outcome}

@@ -1,3 +1,4 @@
+import { Facts } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { useEditorDraft } from "@/hooks/useEditorDraft";
 import { editorDraftKey } from "@/shared/editor-draft";
@@ -318,9 +319,14 @@ export default function BrandBrainScreen() {
             color={colors.muted}
           />
         </Pressable>
-        <Text style={styles.assetRole}>
-          Active logo: {brand.logoPreference === "alternate" ? "Alternate" : "Primary"}
-        </Text>
+        <Facts
+          items={[
+            {
+              label: "Active logo",
+              value: brand.logoPreference === "alternate" ? "Alternate" : "Primary",
+            },
+          ]}
+        />
         {assetMenuOpen && editable && (
           <View style={styles.assetMenu}>
             {[

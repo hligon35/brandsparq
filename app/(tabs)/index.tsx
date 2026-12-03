@@ -1,3 +1,4 @@
+import { Facts, displayDate } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { useAuth } from "@/auth/context";
 import { Ionicons } from "@expo/vector-icons";
@@ -107,16 +108,21 @@ export default function HomeScreen() {
               <>
                 <StatusBadge label={next.status} />
                 <Text style={styles.title}>{next.title || next.client_name}</Text>
-                <Text style={styles.body}>
-                  {next.client_name} · {next.platform}
-                </Text>
-                <Text style={styles.body}>
-                  {Intl.DateTimeFormat().resolvedOptions().timeZone}
-                  {" · "}
-                  {next.scheduled_publish_at
-                    ? new Date(next.scheduled_publish_at).toLocaleString()
-                    : "Schedule pending"}
-                </Text>
+                <Facts
+                  items={[
+                    { label: "Client", value: next.client_name },
+                    { label: "Platform", value: next.platform },
+                  ]}
+                />
+                <Facts
+                  items={[
+                    {
+                      label: "Scheduled",
+                      value: displayDate(next.scheduled_publish_at, undefined, "Schedule pending"),
+                    },
+                    { label: "Time zone", value: Intl.DateTimeFormat().resolvedOptions().timeZone },
+                  ]}
+                />
                 <Link href={`/posts/${next.id}`} style={styles.link}>
                   View post →
                 </Link>

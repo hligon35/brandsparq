@@ -1,3 +1,4 @@
+import { Facts } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { calendarDate, calendarDayStart, sameCalendarDay } from "@/shared/calendar-time";
 import { useCapabilities } from "@/auth/capabilities";
@@ -266,9 +267,14 @@ export default function CalendarScreen() {
         onChange={setClientFilter}
         disabled={loading || working}
       />
-      <Text accessibilityLabel="Calendar time zone" style={styles.sub}>
-        {clientFilter === "all" ? "All clients shown in" : "Client time zone:"} {timezone}
-      </Text>
+      <Facts
+        items={[
+          {
+            label: clientFilter === "all" ? "Calendar time zone" : "Client time zone",
+            value: timezone,
+          },
+        ]}
+      />
       <View style={styles.navRow}>
         <IconButton label="Previous period" icon="chevron-back" onPress={() => navigate(-1)} />
         <Button

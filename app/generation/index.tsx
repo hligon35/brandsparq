@@ -1,3 +1,4 @@
+import { Facts, InfoPanel, ProgressMeter } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { EssentialRow, essentialStyles } from "@/components/essential";
@@ -158,12 +159,24 @@ export default function GenerationScreen() {
                   : `${parseOptions(job.creation_options).outputCount}-post campaign`
                 : "Campaign"}
             </Text>
-            <Text style={styles.text}>Stage: {job.stage || "queued"}</Text>
-            <Text style={styles.text}>
-              Graphics: {job.graphics_completed} of {job.graphics_total} complete ·{" "}
-              {job.graphics_failed} failed
-            </Text>
-            {!!job.error_message && <Text style={styles.error}>{job.error_message}</Text>}
+            <Facts
+              items={[
+                { label: "Stage", value: job.stage || "queued" },
+                { label: "Completed", value: job.graphics_completed },
+                { label: "Total graphics", value: job.graphics_total },
+                { label: "Failed", value: job.graphics_failed },
+              ]}
+            />
+            <ProgressMeter
+              label="Graphics progress"
+              completed={job.graphics_completed}
+              total={job.graphics_total}
+            />
+            {!!job.error_message && (
+              <InfoPanel title="Generation needs attention" tone="warning">
+                <Text style={styles.error}>{job.error_message}</Text>
+              </InfoPanel>
+            )}
             <View style={styles.row}>
               {!job.campaign_id &&
                 job.post_ids &&
