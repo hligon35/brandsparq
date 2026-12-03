@@ -1,3 +1,4 @@
+import { HelpDetails } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { TimezonePicker } from "@/components/pickers";
 import { IconButton } from "@/components/icon-button";
@@ -250,14 +251,12 @@ export default function ClientsScreen() {
               </Link>
               <StatusBadge label={client.status || "active"} />
             </View>
-            <Text
-              accessibilityLabel={`${client.name} brand voice`}
-              numberOfLines={3}
-              style={styles.voice}
-            >
-              {client.brandVoice?.trim() ||
-                "Add a brand voice in Brand Brain to guide this client’s content."}
-            </Text>
+            <HelpDetails title={`Read ${client.name} brand voice`}>
+              <Text accessibilityLabel={`${client.name} brand voice`} style={styles.voice}>
+                {client.brandVoice?.trim() ||
+                  "Add a brand voice in Brand Brain to guide this client’s content."}
+              </Text>
+            </HelpDetails>
             <View style={styles.actions}>
               <Link href={`/clients/${client.id}/brand`} asChild>
                 <Pressable style={styles.clientAction}>

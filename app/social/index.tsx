@@ -1,3 +1,4 @@
+import { Facts, HelpDetails, InfoPanel, displayDate } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { useCapabilities } from "@/auth/capabilities";
 import { useAuth } from "@/auth/context";
@@ -239,11 +240,13 @@ export default function SocialConnectionsScreen() {
           </Text>
         )}
         {callbackConnected === "meta" && !callbackError && connectedInstagram === "0" && (
-          <Text style={styles.warning}>
-            Facebook connected, but Meta did not return a linked Instagram account. Link your
-            professional Instagram account to its Facebook Page and grant access to both before
-            reconnecting.
-          </Text>
+          <InfoPanel title="Instagram is not linked" tone="warning">
+            <Text style={styles.warning}>
+              Facebook connected, but Meta did not return a linked Instagram account. Link your
+              professional Instagram account to its Facebook Page and grant access to both before
+              reconnecting.
+            </Text>
+          </InfoPanel>
         )}
         {loading && (
           <Text accessibilityLiveRegion="polite" style={styles.meta}>
@@ -404,14 +407,23 @@ export default function SocialConnectionsScreen() {
                         {!!account.is_default && (
                           <Text style={styles.meta}>Default publishing destination</Text>
                         )}
-                        <Text style={styles.meta}>{expiryLabel(account.token_expires_at)}</Text>
+                        <Facts
+                          items={[{ label: "Token", value: expiryLabel(account.token_expires_at) }]}
+                        />
                         {!!account.health_checked_at && (
-                          <Text style={styles.meta}>
-                            Checked {new Date(account.health_checked_at).toLocaleString()}
-                          </Text>
+                          <Facts
+                            items={[
+                              {
+                                label: "Last checked",
+                                value: displayDate(account.health_checked_at),
+                              },
+                            ]}
+                          />
                         )}
                         {!!account.last_error && (
-                          <Text style={styles.warning}>{account.last_error}</Text>
+                          <InfoPanel title="Connection needs attention" tone="warning">
+                            <Text style={styles.warning}>{account.last_error}</Text>
+                          </InfoPanel>
                         )}
                         {can("social_manage", clientId) && (
                           <View style={styles.actions}>
@@ -480,10 +492,12 @@ export default function SocialConnectionsScreen() {
               Create client profiles for accounts found through Meta.
             </Text>
           </Pressable>
-          <Text style={styles.meta}>
-            Each Facebook Page and its linked Instagram account share one client. Existing profiles
-            are reused. Turn this off to connect accounts to the selected client.
-          </Text>
+          <HelpDetails title="How client import works">
+            <Text style={styles.meta}>
+              Each Facebook Page and its linked Instagram account share one client. Existing
+              profiles are reused. Turn this off to connect accounts to the selected client.
+            </Text>
+          </HelpDetails>
         </View>
       )}
     </PageScroll>

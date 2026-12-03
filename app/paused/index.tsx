@@ -1,3 +1,4 @@
+import { Facts, InfoPanel } from "@/components/information";
 import { refreshPages } from "@/shared/refresh-pages";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -116,12 +117,17 @@ export default function PausedScreen() {
       renderItem={({ item: post }) => (
         <Card>
           <EssentialRow key={post.id} title={post.title || "Paused post"}>
-            <Text style={styles.text}>
-              {post.client_name} · {post.platform}
-            </Text>
+            <Facts
+              items={[
+                { label: "Client", value: post.client_name },
+                { label: "Platform", value: post.platform },
+              ]}
+            />
 
             {post.client_status === "archived" ? (
-              <Text style={styles.text}>Restore this client before resuming work.</Text>
+              <InfoPanel title="Client archived" tone="warning">
+                <Text style={styles.text}>Restore this client before resuming work.</Text>
+              </InfoPanel>
             ) : (
               <View style={styles.row}>
                 {post.approved_at

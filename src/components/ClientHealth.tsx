@@ -1,3 +1,4 @@
+import { Facts, InfoPanel, displayDate } from "@/components/information";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Text, View } from "react-native";
@@ -125,7 +126,11 @@ export function ClientHealth() {
               />
             }
           >
-            {!!account.last_error && <Text style={styles.meta}>{account.last_error}</Text>}
+            {!!account.last_error && (
+              <InfoPanel title="Connection needs attention" tone="warning">
+                <Text style={styles.meta}>{account.last_error}</Text>
+              </InfoPanel>
+            )}
           </EssentialRow>
         ))}
         {loaded && !accounts.length && (
@@ -149,10 +154,20 @@ export function ClientHealth() {
           <EssentialRow
             key={job.id}
             title={job.account_name || "Social account"}
-            detail={`${job.range_days} days · ${job.status} · ${job.processed} processed · ${job.failed} failed`}
             trailing={<StatusBadge label={job.status} />}
           >
-            {!!job.error_message && <Text style={styles.meta}>{job.error_message}</Text>}
+            <Facts
+              items={[
+                { label: "Period", value: `${job.range_days} days` },
+                { label: "Processed", value: job.processed },
+                { label: "Failed", value: job.failed },
+              ]}
+            />
+            {!!job.error_message && (
+              <InfoPanel title="Sync needs attention" tone="warning">
+                <Text style={styles.meta}>{job.error_message}</Text>
+              </InfoPanel>
+            )}
           </EssentialRow>
         ))}
         {loaded && !rows.length && (
@@ -178,10 +193,19 @@ export function ClientHealth() {
           <EssentialRow
             key={run.id}
             title={run.account_name || run.platform || "Social account"}
-            detail={`${run.client_name || "Client"} · ${new Date(run.started_at).toLocaleString()}`}
             trailing={<StatusBadge label={run.status} />}
           >
-            {!!run.error_message && <Text style={styles.meta}>{run.error_message}</Text>}
+            <Facts
+              items={[
+                { label: "Client", value: run.client_name },
+                { label: "Started", value: displayDate(run.started_at) },
+              ]}
+            />
+            {!!run.error_message && (
+              <InfoPanel title="Provider response" tone="warning">
+                <Text style={styles.meta}>{run.error_message}</Text>
+              </InfoPanel>
+            )}
           </EssentialRow>
         ))}
         {loaded && !runs.length && <Text style={styles.meta}>No provider sync runs yet.</Text>}

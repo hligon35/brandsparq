@@ -1,3 +1,4 @@
+import { Facts, InfoPanel, displayDate } from "@/components/information";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform, Text } from "react-native";
@@ -54,16 +55,20 @@ export default function InvitationScreen() {
           </>
         ) : data ? (
           <>
-            <Text style={styles.text}>
-              Sign in with {data.email}. Your invitation expires{" "}
-              {new Date(data.expiresAt).toLocaleDateString()}.
-            </Text>
+            <Facts
+              items={[
+                { label: "Invited account", value: data.email },
+                { label: "Invitation expires", value: displayDate(data.expiresAt) },
+              ]}
+            />
             {user ? (
               <>
-                <Text style={styles.text}>
-                  You are signed in as {user.email}. Continue with {data.email} to accept this
-                  invitation.
-                </Text>
+                <InfoPanel title="Use the invited account" tone="warning">
+                  <Text style={styles.text}>
+                    You are signed in as {user.email}. Continue with {data.email} to accept this
+                    invitation.
+                  </Text>
+                </InfoPanel>
                 <Button
                   label="Switch Google account"
                   onPress={async () => {

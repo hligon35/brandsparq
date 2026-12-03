@@ -1,3 +1,4 @@
+import { Facts, displayDate } from "@/components/information";
 import { EssentialSection } from "@/components/essential";
 import { zonedTime, zonedParts, schedulePreset } from "@/shared/zoned-time";
 import { TimePicker } from "@/components/pickers";
@@ -192,10 +193,12 @@ export default function RescheduleScreen() {
           </View>
         </View>
         {!!suggested && (
-          <Text style={styles.suggested}>
-            BrandSparQ recommendation:{" "}
-            {new Date(suggested).toLocaleString(undefined, { timeZone: timezone })}
-          </Text>
+          <Facts
+            items={[
+              { label: "Recommended time", value: displayDate(suggested, timezone) },
+              { label: "Time zone", value: timezone },
+            ]}
+          />
         )}
         <View style={styles.actions}>
           <Button

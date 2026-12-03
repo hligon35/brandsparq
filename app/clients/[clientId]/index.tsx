@@ -1,3 +1,4 @@
+import { Facts, displayDate } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { EssentialRow, EssentialSection } from "@/components/essential";
 import { useState } from "react";
@@ -131,23 +132,32 @@ export default function ClientWorkspace() {
             View client analytics →
           </Link>
           <EssentialSection title="Next up">
-            <Text style={styles.body}>
-              Times shown in {client.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone}
-            </Text>
+            <Facts
+              items={[
+                {
+                  label: "Calendar time zone",
+                  value: client.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+                },
+              ]}
+            />
             {posts.length ? (
               posts.slice(0, 3).map((post) => (
                 <EssentialRow key={post.id} title={post.title}>
                   <StatusBadge label={post.status} />
 
-                  <Text style={styles.body}>
-                    {post.platform} ·{" "}
-                    {post.scheduledPublishAt
-                      ? new Date(post.scheduledPublishAt).toLocaleString(undefined, {
-                          timeZone:
-                            client.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
-                        })
-                      : "Schedule pending"}
-                  </Text>
+                  <Facts
+                    items={[
+                      { label: "Platform", value: post.platform },
+                      {
+                        label: "Scheduled",
+                        value: displayDate(
+                          post.scheduledPublishAt,
+                          client.timezone || undefined,
+                          "Schedule pending",
+                        ),
+                      },
+                    ]}
+                  />
                   <Link href={`/posts/${post.id}`} style={styles.link}>
                     View post →
                   </Link>

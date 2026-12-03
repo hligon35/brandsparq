@@ -1,3 +1,4 @@
+import { Facts, InfoPanel, displayDate } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { EssentialSection } from "@/components/essential";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
@@ -287,17 +288,21 @@ export default function PublicReviewScreen() {
                 </View>
               )}
               {!post.image_url && post.source_image_url && (
-                <Text style={styles.sub}>
-                  Source photo preview. Final artwork must be completed before approval or
-                  publishing.
-                </Text>
+                <InfoPanel title="Source preview" tone="warning">
+                  <Text style={styles.sub}>
+                    Source photo preview. Final artwork must be completed before approval or
+                    publishing.
+                  </Text>
+                </InfoPanel>
               )}
               {previewError && (
                 <>
-                  <Text style={styles.sub}>
-                    Image preview unavailable. Your caption edits are preserved. If the review link
-                    expired, request a new link.
-                  </Text>
+                  <InfoPanel title="Preview needs attention" tone="warning">
+                    <Text style={styles.sub}>
+                      Image preview unavailable. Your caption edits are preserved. If the review
+                      link expired, request a new link.
+                    </Text>
+                  </InfoPanel>
                   <Button
                     label={previewBusy ? "Refreshing image…" : "Retry image preview"}
                     secondary
@@ -309,10 +314,12 @@ export default function PublicReviewScreen() {
 
             <View style={[styles.copyColumn, wide ? { flex: 0.95 } : { width: "100%" }]}>
               {post.artwork_ready === false && (
-                <Text accessibilityRole="alert">
-                  Final artwork is missing. Ask the workspace to complete the graphic before
-                  approval. Caption edits can still be saved.
-                </Text>
+                <InfoPanel title="Final artwork required" tone="warning">
+                  <Text accessibilityRole="alert">
+                    Final artwork is missing. Ask the workspace to complete the graphic before
+                    approval. Caption edits can still be saved.
+                  </Text>
+                </InfoPanel>
               )}
               <EssentialSection
                 title="Final publication copy"
@@ -356,14 +363,19 @@ export default function PublicReviewScreen() {
 
               <Card subtle>
                 <Text style={styles.label}>Suggested publish time</Text>
-                <Text style={styles.heading}>
-                  {post.suggested_publish_at
-                    ? new Date(post.suggested_publish_at).toLocaleString(undefined, {
-                        timeZone: post.client_timezone || "UTC",
-                      })
-                    : "Not selected"}
-                  {` · ${post.client_timezone || "UTC"}`}
-                </Text>
+                <Facts
+                  items={[
+                    {
+                      label: "Suggested publish time",
+                      value: displayDate(
+                        post.suggested_publish_at,
+                        post.client_timezone || "UTC",
+                        "Not selected",
+                      ),
+                    },
+                    { label: "Time zone", value: post.client_timezone || "UTC" },
+                  ]}
+                />
               </Card>
 
               <EssentialSection title="Feedback">

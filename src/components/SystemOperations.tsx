@@ -1,3 +1,4 @@
+import { Facts, HelpDetails, InfoPanel, displayDate } from "@/components/information";
 import { WebhookJobs } from "@/components/WebhookJobs";
 import { PublishReconciliation } from "@/components/PublishReconciliation";
 import { IconButton } from "@/components/icon-button";
@@ -163,9 +164,9 @@ export function SystemOperations() {
               <View style={styles.certGroup}>
                 <Text style={styles.error}>Launch blockers</Text>
                 {certification.blockers.map((item: string, index: number) => (
-                  <Text key={index} style={styles.muted}>
-                    • {item}
-                  </Text>
+                  <InfoPanel key={index} title="Check needs attention" tone="warning">
+                    <Text style={styles.muted}>{item}</Text>
+                  </InfoPanel>
                 ))}
               </View>
             )}
@@ -173,9 +174,9 @@ export function SystemOperations() {
               <View style={styles.certGroup}>
                 <Text style={styles.warning}>Warnings</Text>
                 {certification.warnings.map((item: string, index: number) => (
-                  <Text key={index} style={styles.muted}>
-                    • {item}
-                  </Text>
+                  <InfoPanel key={index} title="Check needs attention" tone="warning">
+                    <Text style={styles.muted}>{item}</Text>
+                  </InfoPanel>
                 ))}
               </View>
             )}
@@ -195,7 +196,15 @@ export function SystemOperations() {
           <View key={check.name} style={styles.row}>
             <View style={styles.copy}>
               <Text style={styles.title}>{check.name}</Text>
-              <Text style={styles.muted}>{check.detail}</Text>
+              {check.ok ? (
+                <HelpDetails title={`${check.name} details`}>
+                  <Text style={styles.muted}>{check.detail}</Text>
+                </HelpDetails>
+              ) : (
+                <InfoPanel title="Action required" tone="warning">
+                  <Text style={styles.muted}>{check.detail}</Text>
+                </InfoPanel>
+              )}
             </View>
             <StatusBadge label={check.ok ? "healthy" : "failed"} />
           </View>
@@ -210,7 +219,14 @@ export function SystemOperations() {
                 <StatusBadge label={event.severity} />
                 <Text style={styles.title}>{event.event_type.replaceAll("_", " ")}</Text>
               </View>
-              <Text style={styles.muted}>{event.message}</Text>
+              <InfoPanel
+                title="Incident details"
+                tone={
+                  event.severity === "critical" || event.severity === "error" ? "error" : "warning"
+                }
+              >
+                <Text style={styles.muted}>{event.message}</Text>
+              </InfoPanel>
               <Text style={styles.time}>{new Date(event.created_at).toLocaleString()}</Text>
             </View>
             <Pressable onPress={() => resolve(event.id)}>
@@ -229,10 +245,18 @@ export function SystemOperations() {
           >
             <View style={styles.copy}>
               <Text style={styles.title}>{post.title}</Text>
-              <Text style={styles.muted}>
-                {post.client_name} · {post.platform} · {post.failure_code || "publish failure"}
-              </Text>
-              {!!post.failure_message && <Text style={styles.error}>{post.failure_message}</Text>}
+              <Facts
+                items={[
+                  { label: "Client", value: post.client_name },
+                  { label: "Platform", value: post.platform },
+                  { label: "Failure", value: post.failure_code || "publish failure" },
+                ]}
+              />
+              {!!post.failure_message && (
+                <InfoPanel title="Publishing failed" tone="warning">
+                  <Text style={styles.error}>{post.failure_message}</Text>
+                </InfoPanel>
+              )}
             </View>
             {post.failure_code === "PUBLISH_OUTCOME_UNKNOWN" ? (
               <PublishReconciliation post={post} onResolved={load} />
@@ -253,13 +277,20 @@ export function SystemOperations() {
               <Text style={styles.title}>
                 {item.title || item.entity_id} · {item.next_state.replaceAll("_", " ")}
               </Text>
-              <Text style={styles.muted}>{item.metadata?.evidence}</Text>
+              <HelpDetails title="Verification evidence">
+                <Text style={styles.muted}>{item.metadata?.evidence}</Text>
+              </HelpDetails>
               {!!item.metadata?.providerPostId && (
-                <Text style={styles.muted}>Provider ID: {item.metadata.providerPostId}</Text>
+                <Facts
+                  items={[{ label: "Provider post ID", value: item.metadata.providerPostId }]}
+                />
               )}
-              <Text style={styles.time}>
-                {item.actor_email} · {new Date(item.created_at).toLocaleString()}
-              </Text>
+              <Facts
+                items={[
+                  { label: "Verified by", value: item.actor_email },
+                  { label: "Recorded", value: displayDate(item.created_at) },
+                ]}
+              />
             </View>
           </View>
         ))}
@@ -273,9 +304,7 @@ export function SystemOperations() {
         <View style={styles.pills}>
           {(data?.publishJobs || []).map((row: any) => (
             <View key={row.status} style={styles.pill}>
-              <Text style={styles.pillText}>
-                {row.status}: {row.count}
-              </Text>
+              <Facts items={[{ label: row.status.replaceAll("_", " "), value: row.count }]} />
             </View>
           ))}
         </View>
@@ -283,9 +312,7 @@ export function SystemOperations() {
         <View style={styles.pills}>
           {(data?.generationJobs || []).map((row: any) => (
             <View key={row.status} style={styles.pill}>
-              <Text style={styles.pillText}>
-                {row.status}: {row.count}
-              </Text>
+              <Facts items={[{ label: row.status.replaceAll("_", " "), value: row.count }]} />
             </View>
           ))}
         </View>
@@ -329,7 +356,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  copy: { flex: 1, gap: 4 },
+  copy: { flex: 1, minWidth: 0, gap: 4 },
   title: { color: colors.text, fontWeight: "700", textTransform: "capitalize" },
   inline: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   time: { color: colors.muted, fontSize: 11 },

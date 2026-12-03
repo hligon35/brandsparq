@@ -473,6 +473,8 @@ test("native container children never contain bare text or literal spacing", () 
                 "PageList",
                 "Card",
                 "EssentialSection",
+                "InfoPanel",
+                "HelpDetails",
               ].includes(node.openingElement.tagName.getText(source)))
           ) {
             for (const child of node.children) {

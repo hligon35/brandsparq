@@ -2,6 +2,45 @@
 
 Production host: `https://brandsparq.getsparqd.com`
 
+## Information layout review
+
+The plain-text UI audit was checked against all 27 routes on main and the existing
+analytics preview. Most of the identified sections still used combined data lines or
+long guidance blocks. This pass adds shared information components and applies them
+across the affected screens, while preserving captions, forms and necessary brief labels.
+
+| Area | Updated presentation |
+| --- | --- |
+| System Health | Separate sync-period/processed/failed values; incident and provider notices; visible failed-check explanations; expandable successful-check details, verification evidence and pilot guidance; labeled queue/webhook data. |
+| Analytics | Separate account metrics, freshness and period values; visible error notices; expandable retained-measurement explanations and provider limitations. |
+| Generation/Create | Accessible progress indicators and separate totals/failure counts; unknown or zero-total progress remains indeterminate. |
+| Campaigns/reviewers/access | Separate counts, recipients and delivery states; expandable campaign rules; visible per-item failure notices and ownership safeguards. |
+| Social/notifications | Separate expiry/check/delivery metadata; visible provider errors; expandable import and selection instructions. |
+| Post review/public review/publishing | Visible artwork and account blockers; expandable scoring rationale; labeled schedule/time-zone details. |
+| Home/clients/calendar/paused/invitations | Labeled context and dates; expandable client voice; visible archived-client and invited-account warnings. |
+| Profile/settings/Brand Brain | Grouped logo metadata, email-change help and removal warning; proper button controls for the no-response policy, with existing role restrictions. |
+
+Shared disclosures retain their children and only hide read-only guidance; form values
+and drafts are not reset by toggling help. Blocking artwork/readiness failures, failed
+health checks and destructive-action warnings remain visible in their relevant sections.
+Information values wrap at narrow widths, and progress/expanded/alert states have native
+accessibility semantics. Unavailable measurements remain distinct from a measured zero.
+SQLite timestamps display as UTC-based instants, then use the requested display time zone.
+
+This is a UI-only pass: no additional migration, native dependency, backend permission
+or publishing rule was introduced. The preview still includes the prior platform-analytics
+release, so its existing `0034_platform_analytics.sql` migration and Worker/web deployment
+remain prerequisites if they have not yet been deployed. Publish the matching preview OTA
+after deploying the matching web bundle. No production deployment was performed here.
+
+Unit coverage checks unknown/zero progress, retained values and time-zone formatting;
+the native bare-text regression scan includes the new containers. Browser scenarios cover
+phone-width progress, preserving a campaign draft while toggling help, visible artwork
+blockers and the updated metadata layout. Browser execution could not be certified here:
+the system Chromium launcher has no browser binary, and Playwright's browser download
+was denied with HTTP 403. Run the browser cases and installed iOS/Android acceptance
+before treating the visual layout as device-verified.
+
 ## Platform account analytics
 
 Apply `0034_platform_analytics.sql` before deploying the updated Worker/web app, then

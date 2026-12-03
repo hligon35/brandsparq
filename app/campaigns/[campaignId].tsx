@@ -1,3 +1,4 @@
+import { Facts, HelpDetails, InfoPanel } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { useEditorDraft } from "@/hooks/useEditorDraft";
 import { editorDraftKey } from "@/shared/editor-draft";
@@ -195,13 +196,15 @@ export default function CampaignDetailScreen() {
                 onChange={(value) => setForm((f) => ({ ...f, [key]: value }))}
               />
             ))}
-            <Text style={styles.text}>
-              Only active campaigns can schedule or deliver posts. Start and end dates bound
-              delivery in the client's time zone (the end date includes that day). Priority orders
-              campaign lists; it does not bypass calendar spacing or daily limits. Use the explicit
-              actions below to pause, resume or cancel scheduled posts. Active publishing cannot be
-              recalled.
-            </Text>
+            <HelpDetails title="How campaign delivery works">
+              <Text style={styles.text}>
+                Only active campaigns can schedule or deliver posts. Start and end dates bound
+                delivery in the client's time zone (the end date includes that day). Priority orders
+                campaign lists; it does not bypass calendar spacing or daily limits. Use the
+                explicit actions below to pause, resume or cancel scheduled posts. Active publishing
+                cannot be recalled.
+              </Text>
+            </HelpDetails>
             {editable && (
               <>
                 <Choices
@@ -244,19 +247,29 @@ export default function CampaignDetailScreen() {
               </>
             )}
             {!!bulkResults.length && (
-              <Text style={styles.text}>
-                {bulkResults.filter((result) => result.ok).length} updated ·{" "}
-                {bulkResults.filter((result) => !result.ok).length} skipped or failed
-              </Text>
+              <Facts
+                items={[
+                  { label: "Updated", value: bulkResults.filter((result) => result.ok).length },
+                  {
+                    label: "Skipped or failed",
+                    value: bulkResults.filter((result) => !result.ok).length,
+                  },
+                ]}
+              />
             )}
             {bulkResults
               .filter((result) => !result.ok)
               .map((result) => (
-                <Text key={result.postId} style={styles.error}>
-                  {data.posts.find((post: any) => post.id === result.postId)?.title ||
-                    result.postId}
-                  : {result.error}
-                </Text>
+                <InfoPanel
+                  key={result.postId}
+                  title={
+                    data.posts.find((post: any) => post.id === result.postId)?.title ||
+                    "Post needs attention"
+                  }
+                  tone="warning"
+                >
+                  <Text style={styles.error}>{result.error}</Text>
+                </InfoPanel>
               ))}
           </EssentialSection>
           {data.posts.map((post: any) => (

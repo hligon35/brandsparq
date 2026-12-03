@@ -1,3 +1,4 @@
+import { InfoPanel, ProgressMeter } from "@/components/information";
 import { readDraft, saveDraft } from "@/shared/draft-storage";
 import { useAuth } from "@/auth/context";
 import { GuardedLink as Link, useUnsavedChanges } from "@/hooks/useUnsavedChanges";
@@ -464,14 +465,14 @@ export default function CreateScreen() {
               ) : (
                 <>
                   {readiness.blockers.map((text: string) => (
-                    <Text key={text} style={styles.errorBody}>
-                      {text}
-                    </Text>
+                    <InfoPanel key={text} title="Publishing readiness" tone="warning">
+                      <Text style={styles.errorBody}>{text}</Text>
+                    </InfoPanel>
                   ))}
                   {readiness.warnings.map((text: string) => (
-                    <Text key={text} style={styles.errorBody}>
-                      {text}
-                    </Text>
+                    <InfoPanel key={text} title="Publishing readiness" tone="warning">
+                      <Text style={styles.errorBody}>{text}</Text>
+                    </InfoPanel>
                   ))}
                   {readiness.destinations.map((account: any) => (
                     <Button
@@ -603,9 +604,11 @@ export default function CreateScreen() {
                 </View>
               )}
               {!!assets.length && uploading && (
-                <Text style={styles.progress}>
-                  Preparing and uploading {uploadProgress.done} of {uploadProgress.total}…
-                </Text>
+                <ProgressMeter
+                  label="Preparing and uploading images"
+                  completed={uploadProgress.done}
+                  total={uploadProgress.total}
+                />
               )}
               {(!!assets.length || pendingCreation) && (
                 <Button

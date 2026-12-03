@@ -1,3 +1,4 @@
+import { Facts, HelpDetails, InfoPanel, displayDate } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { ClientPicker } from "@/components/client-picker";
 import { EssentialSection } from "@/components/essential";
@@ -330,49 +331,55 @@ export default function AnalyticsScreen() {
                     {account.client_name} · {account.platform}
                   </Text>
                   <StatusBadge label={account.measurement_status} />
-                  <Text style={styles.muted}>
-                    Followers:{" "}
-                    {account.metrics.followers == null
-                      ? "—"
-                      : Number(account.metrics.followers).toLocaleString()}{" "}
-                    · Views:{" "}
-                    {account.metrics.views == null
-                      ? "—"
-                      : Number(account.metrics.views).toLocaleString()}{" "}
-                    · Reach:{" "}
-                    {account.metrics.reach == null
-                      ? "—"
-                      : Number(account.metrics.reach).toLocaleString()}
-                  </Text>
-                  <Text style={styles.muted}>
-                    {account.measured_at
-                      ? `Measured ${new Date(account.measured_at.includes("T") ? account.measured_at : account.measured_at + "Z").toLocaleString()}`
-                      : "Not measured yet. Tap Sync analytics."}
-                  </Text>
+                  <Facts
+                    items={[
+                      { label: "Followers", value: account.metrics.followers },
+                      { label: "Views", value: account.metrics.views },
+                      { label: "Reach", value: account.metrics.reach },
+                    ]}
+                  />
+                  <Facts
+                    items={[
+                      {
+                        label: "Last measurement",
+                        value: displayDate(account.measured_at, undefined, "Not measured yet"),
+                      },
+                    ]}
+                  />
                   {account.range_start && (
-                    <Text style={styles.muted}>
-                      Measurement period: {account.range_start.slice(0, 10)} to{" "}
-                      {account.range_end.slice(0, 10)} (end exclusive, UTC).
-                    </Text>
+                    <Facts
+                      items={[
+                        { label: "From (UTC)", value: account.range_start.slice(0, 10) },
+                        { label: "Until (exclusive, UTC)", value: account.range_end.slice(0, 10) },
+                      ]}
+                    />
                   )}
                   {!!account.error && (
-                    <Text accessibilityRole="alert" style={styles.error}>
-                      {account.error}
-                    </Text>
+                    <InfoPanel title="Analytics needs attention" tone="warning">
+                      <Text style={styles.error}>{account.error}</Text>
+                    </InfoPanel>
                   )}
                   {!!account.error && account.measured_at && (
-                    <Text style={styles.muted}>
-                      Previous measurements retained; this attempt did not produce a complete
-                      update.
-                    </Text>
-                  )}
-                  {(account.limitations || [])
-                    .filter((note: string) => !note.startsWith("Error:"))
-                    .map((note: string) => (
-                      <Text key={note} style={styles.muted}>
-                        {note}
+                    <HelpDetails title="About retained measurements">
+                      <Text style={styles.muted}>
+                        Previous measurements retained; this attempt did not produce a complete
+                        update.
                       </Text>
-                    ))}
+                    </HelpDetails>
+                  )}
+                  {(account.limitations || []).some(
+                    (note: string) => !note.startsWith("Error:"),
+                  ) && (
+                    <HelpDetails title="Provider limitations">
+                      {(account.limitations || [])
+                        .filter((note: string) => !note.startsWith("Error:"))
+                        .map((note: string) => (
+                          <Text key={note} style={styles.muted}>
+                            {note}
+                          </Text>
+                        ))}
+                    </HelpDetails>
+                  )}
                   <Link
                     href={{ pathname: "/social", params: { clientId: account.client_id } }}
                     asChild

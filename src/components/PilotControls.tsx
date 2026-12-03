@@ -1,3 +1,4 @@
+import { Facts, HelpDetails, InfoPanel, displayDate } from "@/components/information";
 import { TimePicker } from "./pickers";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -103,31 +104,44 @@ export function PilotControls() {
                           : "Supervised pilot active"
                 }
               />
-              <Text style={styles.muted}>
-                Deployed release: {pilot.deployedCommit || "unavailable · activation blocked"}
-              </Text>
-              <Text style={styles.muted}>
-                {pilot.mode === "normal"
-                  ? "Existing workspace rules still apply. Enable a hold before preparing live acceptance."
-                  : "One approved destination per client, up to two clients, and one publishing execution per client per UTC day. Every publish requires an active owner."}
-              </Text>
-              {pilot.activationReady === false && (
-                <Text style={styles.warning}>
-                  This deployment holds publishing. Complete release acceptance and deploy the
-                  accepted release before activating a pilot.
+              <Facts
+                items={[
+                  {
+                    label: "Deployed release",
+                    value: pilot.deployedCommit || "Unavailable · activation blocked",
+                  },
+                ]}
+              />
+              <HelpDetails title="Pilot rules and limits">
+                <Text style={styles.muted}>
+                  {pilot.mode === "normal"
+                    ? "Existing workspace rules still apply. Enable a hold before preparing live acceptance."
+                    : "One approved destination per client, up to two clients, and one publishing execution per client per UTC day. Every publish requires an active owner."}
                 </Text>
+              </HelpDetails>
+              {pilot.activationReady === false && (
+                <InfoPanel title="Publishing is held" tone="warning">
+                  <Text style={styles.warning}>
+                    This deployment holds publishing. Complete release acceptance and deploy the
+                    accepted release before activating a pilot.
+                  </Text>
+                </InfoPanel>
               )}
               {pilot.endsAt && (
-                <Text style={styles.muted}>
-                  Pilot ends {new Date(pilot.endsAt).toLocaleString()}. Expiration keeps publishing
-                  held.
-                </Text>
+                <>
+                  <Facts items={[{ label: "Pilot ends", value: displayDate(pilot.endsAt) }]} />
+                  <InfoPanel title="After expiration" tone="warning">
+                    <Text style={styles.muted}>Expiration keeps publishing held.</Text>
+                  </InfoPanel>
+                </>
               )}
               {pilot.inFlight > 0 && (
-                <Text style={styles.warning}>
-                  {pilot.inFlight} publishing job(s) already started. A hold prevents new claims;
-                  check the provider before retrying any uncertain result.
-                </Text>
+                <InfoPanel title="Publishing already started" tone="warning">
+                  <Text style={styles.warning}>
+                    {pilot.inFlight} publishing job(s) already started. A hold prevents new claims;
+                    check the provider before retrying any uncertain result.
+                  </Text>
+                </InfoPanel>
               )}
               <View style={styles.actions}>
                 <Button
@@ -216,10 +230,12 @@ export function PilotControls() {
                       )
                     }
                   />
-                  <Text style={styles.muted}>
-                    Choose a future end within seven days. Required evidence records your completed
-                    checks; saving these references does not run the checks.
-                  </Text>
+                  <HelpDetails title="About pilot evidence">
+                    <Text style={styles.muted}>
+                      Choose a future end within seven days. Required evidence records your
+                      completed checks; saving these references does not run the checks.
+                    </Text>
+                  </HelpDetails>
                   {PILOT_EVIDENCE.map((item) => (
                     <View key={item.id} style={styles.field}>
                       <Text style={styles.label}>{item.label} evidence</Text>

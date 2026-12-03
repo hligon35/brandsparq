@@ -1,3 +1,4 @@
+import { HelpDetails, InfoPanel } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { reviewCopyEditable, scheduledCopyEditable } from "@/shared/post-copy";
 import { EssentialSection } from "@/components/essential";
@@ -388,14 +389,20 @@ export default function PostReviewScreen() {
             </View>
           )}
           {!post.imageUrl && post.sourceImageUrl && (
-            <Text style={styles.body}>
-              Source photo shown. The generated graphic is unavailable and must be completed before
-              publishing.
-            </Text>
+            <InfoPanel title="Source preview" tone="warning">
+              <Text style={styles.body}>
+                Source photo shown. The generated graphic is unavailable and must be completed
+                before publishing.
+              </Text>
+            </InfoPanel>
           )}
           {previewError && (
             <View>
-              <Text style={styles.body}>Image preview unavailable. Your edits are preserved.</Text>
+              <InfoPanel title="Preview needs attention" tone="warning">
+                <Text style={styles.body}>
+                  Image preview unavailable. Your edits are preserved.
+                </Text>
+              </InfoPanel>
               <Button
                 label={previewBusy ? "Loading preview…" : "Retry image preview"}
                 secondary
@@ -408,10 +415,12 @@ export default function PostReviewScreen() {
         <View style={[styles.copyColumn, wide ? { flex: 0.95 } : { width: "100%" }]}>
           {post.artworkReady === false && (
             <Card subtle>
-              <Text accessibilityRole="alert">
-                Final artwork is missing. Complete the graphic before approval or publishing. Your
-                caption and chosen time are preserved.
-              </Text>
+              <InfoPanel title="Final artwork required" tone="warning">
+                <Text accessibilityRole="alert">
+                  Final artwork is missing. Complete the graphic before approval or publishing. Your
+                  caption and chosen time are preserved.
+                </Text>
+              </InfoPanel>
             </Card>
           )}
           <EssentialSection
@@ -483,17 +492,21 @@ export default function PostReviewScreen() {
                 })}
               </View>
             ) : (
-              <Text style={styles.accountWarning}>
-                No connected {post.platform} account is available for this client. Connect one from
-                More → Social connections before publishing.
-              </Text>
+              <InfoPanel title="Publishing account required" tone="warning">
+                <Text style={styles.accountWarning}>
+                  No connected {post.platform} account is available for this client. Connect one
+                  from More → Social connections before publishing.
+                </Text>
+              </InfoPanel>
             )}
           </EssentialSection>
 
           {!!creative?.score && (
             <EssentialSection title={`SparQ Score · ${creative.score.overall}`} defaultOpen={false}>
               {!!creative.score.rationale && (
-                <Text style={styles.body}>{creative.score.rationale}</Text>
+                <HelpDetails title="Why this SparQ Score?">
+                  <Text style={styles.body}>{creative.score.rationale}</Text>
+                </HelpDetails>
               )}
               <View style={styles.scoreGrid}>
                 {[

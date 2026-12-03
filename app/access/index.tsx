@@ -1,3 +1,4 @@
+import { Facts, InfoPanel } from "@/components/information";
 import { EssentialSection } from "@/components/essential";
 import { useAuth } from "@/auth/context";
 import { Alert, confirmAction } from "@/components/feedback";
@@ -191,10 +192,16 @@ export default function AccessScreen() {
         {!invitations.length && <Text style={styles.muted}>No invitations yet.</Text>}
         {invitations.map((invite) => (
           <View key={invite.id} style={{ gap: 8 }}>
-            <Text style={styles.muted}>
-              {invite.email} · {invite.status} · email {invite.delivery_status}
-            </Text>
-            {!!invite.delivery_error && <Text style={styles.muted}>{invite.delivery_error}</Text>}
+            <Facts items={[{ label: "Email", value: invite.email }]} />
+            <View style={styles.roles}>
+              <StatusBadge label={invite.status} />
+              <StatusBadge label={`Email: ${invite.delivery_status}`} />
+            </View>
+            {!!invite.delivery_error && (
+              <InfoPanel title="Invitation delivery" tone="warning">
+                <Text style={styles.muted}>{invite.delivery_error}</Text>
+              </InfoPanel>
+            )}
             {invite.status !== "accepted" && (
               <View style={styles.roles}>
                 <Button
@@ -375,10 +382,12 @@ export default function AccessScreen() {
             </>
           ) : (
             <>
-              <Text style={{ color: colors.muted }}>
-                Promote another active member before stepping down. Client access must then be
-                granted for the new role.
-              </Text>
+              <InfoPanel title="Before changing ownership" tone="warning">
+                <Text style={{ color: colors.muted }}>
+                  Promote another active member before stepping down. Client access must then be
+                  granted for the new role.
+                </Text>
+              </InfoPanel>
               <Choices
                 singleRow
                 values={roles}

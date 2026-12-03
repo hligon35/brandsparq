@@ -1,3 +1,4 @@
+import { Facts } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { Link } from "expo-router";
 import { useState } from "react";
@@ -72,9 +73,13 @@ export default function CampaignsScreen() {
                 </Text>
                 <Text style={styles.meta}>{campaign.objective || "General campaign"}</Text>
                 <View style={styles.stats}>
-                  <Text style={styles.stat}>{campaign.post_count || 0} posts</Text>
-                  <Text style={styles.stat}>{campaign.review_count || 0} review</Text>
-                  <Text style={styles.stat}>{campaign.published_count || 0} published</Text>
+                  <Facts
+                    items={[
+                      { label: "Posts", value: campaign.post_count || 0 },
+                      { label: "Review", value: campaign.review_count || 0 },
+                      { label: "Published", value: campaign.published_count || 0 },
+                    ]}
+                  />
                 </View>
               </Card>
             </Pressable>
@@ -109,7 +114,7 @@ const styles = StyleSheet.create({
   client: { color: colors.muted, fontSize: 12, fontWeight: "800" },
   title: { color: colors.text, fontSize: 16, fontWeight: "700" },
   meta: { color: colors.muted, lineHeight: 21 },
-  stats: { marginTop: "auto", flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  stats: { marginTop: "auto", gap: 12 },
   stat: { color: colors.primary, fontWeight: "800", fontSize: 12 },
   retry: { color: colors.primary, fontWeight: "800" },
 });

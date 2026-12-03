@@ -1,3 +1,4 @@
+import { Facts, InfoPanel, displayDate } from "@/components/information";
 import { useEffect, useRef, useState } from "react";
 import { Text } from "react-native";
 import { api } from "@/api/client";
@@ -48,12 +49,20 @@ export function WebhookJobs() {
       {!rows.length && !busy && <Text>No webhook jobs received.</Text>}
       {rows.map((row) => (
         <Card key={row.id}>
-          <Text>
-            {row.event_type} · {row.created_at}
-          </Text>
+          <Facts
+            items={[
+              { label: "Event", value: row.event_type.replaceAll("_", " ") },
+              { label: "Received", value: displayDate(row.created_at) },
+              { label: "Attempts", value: row.attempt_count },
+            ]}
+          />
           <StatusBadge label={row.processing_status} />
-          <Text>{row.attempt_count} attempts</Text>
-          {!!row.processing_error && <Text>{row.processing_error}</Text>}
+
+          {!!row.processing_error && (
+            <InfoPanel title="Webhook needs attention" tone="warning">
+              <Text>{row.processing_error}</Text>
+            </InfoPanel>
+          )}
           {row.processing_status === "failed" && (
             <Button
               label="Retry webhook"

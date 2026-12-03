@@ -1,3 +1,4 @@
+import { InfoPanel } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { EssentialSection } from "@/components/essential";
 import { AppUpdateControl } from "@/components/AppUpdateControl";
@@ -167,7 +168,11 @@ export default function SettingsScreen() {
           <Button label="Try again" onPress={() => void load()} />
         </Card>
       )}
-      {!can("settings_manage") && <Text>Workspace settings are read-only for your role.</Text>}
+      {!can("settings_manage") && (
+        <InfoPanel title="Read-only workspace">
+          <Text>Workspace settings are read-only for your role.</Text>
+        </InfoPanel>
+      )}
 
       <EssentialSection title="Notification devices">
         <View style={{ flexDirection: "row", gap: 8 }}>
@@ -250,20 +255,17 @@ export default function SettingsScreen() {
           <Text style={styles.label}>No-response policy</Text>
           <View style={styles.policyRow}>
             {["auto_publish", "hold", "skip"].map((policy) => (
-              <Text
+              <Button
                 key={policy}
+                label={policy.replaceAll("_", " ")}
+                small
+                secondary={workspace.defaultNoResponsePolicy !== policy}
                 onPress={
                   editable
                     ? () => setWorkspace({ ...workspace, defaultNoResponsePolicy: policy })
                     : undefined
                 }
-                style={[
-                  styles.policy,
-                  workspace.defaultNoResponsePolicy === policy && styles.policyActive,
-                ]}
-              >
-                {policy.replace("_", " ")}
-              </Text>
+              />
             ))}
           </View>
         </View>

@@ -1,3 +1,4 @@
+import { Facts, HelpDetails, InfoPanel, displayDate } from "@/components/information";
 import { useFocusedRefresh } from "@/hooks/useFocusedRefresh";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { refreshPages } from "@/shared/refresh-pages";
@@ -162,9 +163,11 @@ export default function NotificationsScreen() {
               borderRadius: 12,
             }}
           />
-          <Text style={styles.time}>
-            Select all selects this loaded list (up to 100 at a time).
-          </Text>
+          <HelpDetails title="About selecting notifications">
+            <Text style={styles.time}>
+              Select all selects this loaded list (up to 100 at a time).
+            </Text>
+          </HelpDetails>
           <View style={styles.toolbar}>
             {["all", "unread", "failed"].map((value) => (
               <Pressable
@@ -255,14 +258,21 @@ export default function NotificationsScreen() {
                 {item.body}
               </Text>
             )}
-            <Text style={styles.time}>{new Date(item.created_at).toLocaleString()}</Text>
-            {!!item.error_message && <Text style={styles.error}>{item.error_message}</Text>}
+            <Facts items={[{ label: "Received", value: displayDate(item.created_at) }]} />
+            {!!item.error_message && (
+              <InfoPanel title="Delivery needs attention" tone="warning">
+                <Text style={styles.error}>{item.error_message}</Text>
+              </InfoPanel>
+            )}
             {!!notificationRoute(item) && <Text style={styles.newText}>View details →</Text>}
           </Pressable>
           {!!item.deliveries?.length && (
-            <Text style={styles.time}>
-              {item.deliveries.map((d: any) => `${d.channel}: ${d.status}`).join(" · ")}
-            </Text>
+            <Facts
+              items={item.deliveries.map((d: any, index: number) => ({
+                label: `${d.channel} delivery ${index + 1}`,
+                value: d.status,
+              }))}
+            />
           )}
         </Card>
       )}
